@@ -163,7 +163,6 @@ export default function Footer() {
               </Link>
             </div>
           </div>
-          <span>관광사업자등록번호(종합여행업) 제26004-2024-000013호</span>
         </div>
       </div>
     </footer>
