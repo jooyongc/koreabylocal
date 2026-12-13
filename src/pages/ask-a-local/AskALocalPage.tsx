@@ -169,9 +169,9 @@ export default function AskALocalPage() {
           Real locals, from $1
         </p>
         <h1 className="mt-3 font-display text-[clamp(32px,5.5vw,60px)] font-extrabold leading-[1.02] tracking-[-0.02em] text-ink">
-          Stuck planning?{" "}
+          Ask Korea.{" "}
           <span className="font-serif-accent font-medium italic">
-            Ask a real local.
+            Locals answer.
           </span>
         </h1>
         <p className="mx-auto mt-4 max-w-[52ch] text-[clamp(15px,1.7vw,18px)] text-muted">
