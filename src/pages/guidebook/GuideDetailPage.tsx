@@ -12,6 +12,7 @@ import { supabase } from "@/lib/supabase";
 import { useRegions, useExperiences } from "@/hooks/useConcepts";
 import SpotCard from "@/components/home/SpotCard";
 import RelatedPicks from "@/components/guidebook/RelatedPicks";
+import KlookSideBanner from "@/components/common/KlookSideBanner";
 import { readRelated, type BlogPost } from "@/types";
 import { firstPhoto } from "@/lib/articleImage";
 import { scrollToSection, withSectionIds } from "@/lib/articleToc";
@@ -332,6 +333,8 @@ export default function GuideDetailPage() {
               <div className="text-[12px] text-white/70">Chat with a real local →</div>
             </div>
           </Link>
+
+          <KlookSideBanner />
         </aside>
       </section>
 

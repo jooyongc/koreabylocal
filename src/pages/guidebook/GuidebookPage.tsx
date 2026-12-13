@@ -8,6 +8,7 @@ import { useBlogList, BLOG_PAGE_SIZE } from "@/hooks/useBlogList";
 import { BlogListSkeleton } from "@/components/blog";
 import Pagination from "@/components/product/Pagination";
 import NewsletterCta from "@/components/home/NewsletterCta";
+import KlookSideBanner from "@/components/common/KlookSideBanner";
 import type { BlogCategory, BlogPost } from "@/types";
 import { BLOG_CATEGORIES } from "@/lib/blogCategories";
 
@@ -111,42 +112,50 @@ export default function GuidebookPage() {
       </section>
 
       <section className={`mx-auto max-w-[1180px] px-4 pb-[clamp(40px,6vw,80px)] pt-[clamp(16px,2.5vw,28px)] sm:px-6 lg:px-8 ${isPlaceholderData ? "opacity-60" : ""}`}>
-        {isLoading ? (
-          <BlogListSkeleton />
-        ) : posts.length > 0 ? (
-          <>
-            {/* Featured editor's pick */}
-            {featured && <FeaturedCard post={featured} />}
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
+          <div className="min-w-0 flex-1">
+            {isLoading ? (
+              <BlogListSkeleton />
+            ) : posts.length > 0 ? (
+              <>
+                {/* Featured editor's pick */}
+                {featured && <FeaturedCard post={featured} />}
 
-            {/* Latest grid */}
-            <div className="mt-[clamp(24px,4vw,40px)] grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[18px]">
-              {rest.map((post) => (
-                <MagazineCard key={post.id} post={post} />
-              ))}
-            </div>
+                {/* Latest grid */}
+                <div className="mt-[clamp(24px,4vw,40px)] grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[18px]">
+                  {rest.map((post) => (
+                    <MagazineCard key={post.id} post={post} />
+                  ))}
+                </div>
 
-            <Pagination
-              current={page}
-              total={data?.totalPages ?? 1}
-              onChange={(p) => {
-                updateParams({ page: p > 1 ? String(p) : undefined });
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-            />
-          </>
-        ) : (
-          <div className="py-20 text-center">
-            <p className="text-lg text-muted">No guides found{search ? ` for “${search}”` : ""}.</p>
-            {(search || category) && (
-              <button
-                onClick={() => { setSearchInput(""); setSearchParams({}); }}
-                className="mt-4 text-sm font-semibold text-accent hover:underline"
-              >
-                Clear all filters
-              </button>
+                <Pagination
+                  current={page}
+                  total={data?.totalPages ?? 1}
+                  onChange={(p) => {
+                    updateParams({ page: p > 1 ? String(p) : undefined });
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                />
+              </>
+            ) : (
+              <div className="py-20 text-center">
+                <p className="text-lg text-muted">No guides found{search ? ` for “${search}”` : ""}.</p>
+                {(search || category) && (
+                  <button
+                    onClick={() => { setSearchInput(""); setSearchParams({}); }}
+                    className="mt-4 text-sm font-semibold text-accent hover:underline"
+                  >
+                    Clear all filters
+                  </button>
+                )}
+              </div>
             )}
           </div>
-        )}
+
+          <aside className="hidden lg:sticky lg:top-24 lg:block lg:w-[120px] lg:flex-none">
+            <KlookSideBanner />
+          </aside>
+        </div>
       </section>
 
       <NewsletterCta />
