@@ -7,6 +7,7 @@ import StayCard from "@/components/stays/StayCard";
 import { useRegionGuides, useRegions, type RegionRow } from "@/hooks/useConcepts";
 import { useStays } from "@/hooks/useStays";
 import { readPreferredOta } from "@/lib/stayOffers";
+import type { StayRow } from "@/types/stays";
 
 // The rest of the site, for visitors who came for a hotel and are still planning.
 const MORE_PLANNING = [
@@ -33,12 +34,39 @@ const MORE_PLANNING = [
   },
 ];
 
+// What a visitor types after a post that shows only "Stay No.12": "12", "No.12", "no 12", "#12" or "Stay No.12".
+const NUMBER_QUERY = /^(?:stay\s*)?(?:no\.?\s*|#\s*)?(\d+)$/i;
+// A numbered card's label, "No.12" ("No. 12" and "Stay No.12" read the same).
+const NUMBER_LABEL = /^(?:stay\s*)?(?:no\.?\s*|#\s*)(\d+)$/i;
+
+/**
+ * The cards a search shows. A stay number matches the card whose label is that
+ * number exactly, so 12 finds No.12 and never No.1, No.2 or No.120. Anything
+ * else is the usual text search over label, name, city and area. The city chip
+ * applies either way.
+ */
+function searchStays(all: StayRow[], city: string | null, q: string): StayRow[] {
+  const needle = q.trim().toLowerCase();
+  const number = NUMBER_QUERY.exec(needle)?.[1];
+  return all
+    .filter((s) => (city ? s.city === city : true))
+    .filter((s) => {
+      if (!needle) return true;
+      if (number !== undefined) {
+        const label = NUMBER_LABEL.exec(s.label.trim())?.[1];
+        return label !== undefined && Number(label) === Number(number);
+      }
+      return [s.label, s.name, s.city, s.area ?? ""].join(" ").toLowerCase().includes(needle);
+    });
+}
+
 /**
  * /where-to-stay — the page behind the @koreastaylist profile link.
  *
- * Every Reel ends with "tap the link in our profile and choose <label>", so a
- * visitor arrives here looking for one hotel name. Search and city chips get
- * them there in one tap; /where-to-stay#<slug> scrolls straight to a card.
+ * Every Reel ends with "tap the link in our profile and choose <label>", and
+ * newer posts show only a number ("Stay No.12"), so a visitor arrives here
+ * looking for one hotel name or number. Search and city chips get them there in
+ * one tap; /where-to-stay#<slug> scrolls straight to a card.
  */
 export default function WhereToStayPage() {
   const { data, isLoading } = useStays();
@@ -74,14 +102,7 @@ export default function WhereToStayPage() {
     });
   }, [all]);
 
-  const stays = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return all
-      .filter((s) => (city ? s.city === city : true))
-      .filter((s) =>
-        needle ? [s.label, s.name, s.city, s.area ?? ""].join(" ").toLowerCase().includes(needle) : true,
-      );
-  }, [all, city, q]);
+  const stays = useMemo(() => searchStays(all, city, q), [all, city, q]);
 
   const target = hash ? decodeURIComponent(hash.slice(1)) : null;
   useEffect(() => {
@@ -146,9 +167,10 @@ export default function WhereToStayPage() {
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search a hotel or city"
-              aria-label="Search a hotel or city"
-              className="w-full rounded-full border border-white/15 bg-white/10 py-2.5 pl-10 pr-4 text-[14.5px] text-white placeholder:text-white/45 focus:border-accent focus:outline-none"
+              placeholder="Stay number (e.g. 12), hotel or city"
+              aria-label="Search by stay number, hotel or city"
+              // 16px or more, or iOS Safari zooms the page when the box is tapped.
+              className="w-full rounded-full border border-white/15 bg-white/10 py-2.5 pl-10 pr-4 text-[16px] text-white placeholder:text-white/45 focus:border-accent focus:outline-none"
             />
           </label>
 
@@ -169,7 +191,8 @@ export default function WhereToStayPage() {
 
       <section className="mx-auto max-w-[1180px] px-4 pb-[clamp(48px,7vw,90px)] pt-[clamp(20px,3vw,32px)] sm:px-6 lg:px-8">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <p className="text-[14.5px] text-muted">
+          {/* Read out as the search narrows the list, so screen readers hear "1 hotel" after typing a number. */}
+          <p className="text-[14.5px] text-muted" aria-live="polite">
             <strong className="font-display text-ink">{stays.length}</strong> {stays.length === 1 ? "hotel" : "hotels"}
             {city ? ` in ${city}` : ""}
           </p>
