@@ -1,5 +1,5 @@
 -- 12/17 보안 정리 (서울 dhdjuldbdzbeddsggroh, koreabylocal · koreadecode · storage). 한 트랜잭션.
--- 12/17 서울 DB 에 직접 적용한 기록(koreadecode 부분 포함 — 두 사이트가 같은 DB·auth 를 씀).
+-- 12/17 서울 DB 에 직접 적용한 기록(koreadecode 부분 포함 — 두 사이트가 같은 DB·auth 를 씀). 다시 실행해도 안전.
 -- locallivelab 스키마는 건드리지 않는다.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -66,14 +66,17 @@ GRANT EXECUTE ON FUNCTION koreadecode.is_admin() TO anon, authenticated, service
 -- ============================================================
 -- posts (관리자 화면: 글 목록·작성·수정·삭제. 공개 읽기는 published 만)
 DROP POLICY IF EXISTS "Admin full access" ON koreadecode.posts;
+DROP POLICY IF EXISTS "kd admin all" ON koreadecode.posts;
 CREATE POLICY "kd admin all" ON koreadecode.posts FOR ALL TO authenticated
   USING (koreadecode.is_admin()) WITH CHECK (koreadecode.is_admin());
 
 -- site_settings (관리자 화면: 첫 화면·소개 문구)
 DROP POLICY IF EXISTS "Authenticated users can insert site_settings" ON koreadecode.site_settings;
 DROP POLICY IF EXISTS "Authenticated users can update site_settings" ON koreadecode.site_settings;
+DROP POLICY IF EXISTS "kd admin insert" ON koreadecode.site_settings;
 CREATE POLICY "kd admin insert" ON koreadecode.site_settings FOR INSERT TO authenticated
   WITH CHECK (koreadecode.is_admin());
+DROP POLICY IF EXISTS "kd admin update" ON koreadecode.site_settings;
 CREATE POLICY "kd admin update" ON koreadecode.site_settings FOR UPDATE TO authenticated
   USING (koreadecode.is_admin()) WITH CHECK (koreadecode.is_admin());
 
@@ -84,6 +87,7 @@ DROP POLICY IF EXISTS "Allow anon update on affiliate_presets" ON koreadecode.af
 DROP POLICY IF EXISTS "Allow authenticated delete on affiliate_presets" ON koreadecode.affiliate_presets;
 DROP POLICY IF EXISTS "Allow authenticated insert on affiliate_presets" ON koreadecode.affiliate_presets;
 DROP POLICY IF EXISTS "Allow authenticated update on affiliate_presets" ON koreadecode.affiliate_presets;
+DROP POLICY IF EXISTS "kd admin all" ON koreadecode.affiliate_presets;
 CREATE POLICY "kd admin all" ON koreadecode.affiliate_presets FOR ALL TO authenticated
   USING (koreadecode.is_admin()) WITH CHECK (koreadecode.is_admin());
 
@@ -93,11 +97,13 @@ DROP POLICY IF EXISTS "Allow authenticated manage hotel_deals" ON koreadecode.ho
 DROP POLICY IF EXISTS "Allow anon delete on hotel_deals" ON koreadecode.hotel_deals;
 DROP POLICY IF EXISTS "Allow anon insert on hotel_deals" ON koreadecode.hotel_deals;
 DROP POLICY IF EXISTS "Allow anon update on hotel_deals" ON koreadecode.hotel_deals;
+DROP POLICY IF EXISTS "kd admin all" ON koreadecode.hotel_deals;
 CREATE POLICY "kd admin all" ON koreadecode.hotel_deals FOR ALL TO authenticated
   USING (koreadecode.is_admin()) WITH CHECK (koreadecode.is_admin());
 DROP POLICY IF EXISTS "Allow authenticated all on deal_snapshots" ON koreadecode.deal_snapshots;
 DROP POLICY IF EXISTS "Allow authenticated manage deal_snapshots" ON koreadecode.deal_snapshots;
 DROP POLICY IF EXISTS "Allow anon insert on deal_snapshots" ON koreadecode.deal_snapshots;
+DROP POLICY IF EXISTS "kd admin all" ON koreadecode.deal_snapshots;
 CREATE POLICY "kd admin all" ON koreadecode.deal_snapshots FOR ALL TO authenticated
   USING (koreadecode.is_admin()) WITH CHECK (koreadecode.is_admin());
 
@@ -105,36 +111,48 @@ CREATE POLICY "kd admin all" ON koreadecode.deal_snapshots FOR ALL TO authentica
 DROP POLICY IF EXISTS "Allow authenticated manage on affiliate_click_logs" ON koreadecode.affiliate_click_logs;
 DROP POLICY IF EXISTS "Allow anon insert on affiliate_click_logs" ON koreadecode.affiliate_click_logs;
 DROP POLICY IF EXISTS "Allow authenticated read on affiliate_click_logs" ON koreadecode.affiliate_click_logs;
+DROP POLICY IF EXISTS "kd admin all" ON koreadecode.affiliate_click_logs;
 CREATE POLICY "kd admin all" ON koreadecode.affiliate_click_logs FOR ALL TO authenticated
   USING (koreadecode.is_admin()) WITH CHECK (koreadecode.is_admin());
 
 -- affiliate_links · concierge_* · personas · ai_config: 관리 = 관리자만, 공개 읽기는 그대로
 DROP POLICY IF EXISTS "Auth can manage affiliate links" ON koreadecode.affiliate_links;
+DROP POLICY IF EXISTS "kd admin all" ON koreadecode.affiliate_links;
 CREATE POLICY "kd admin all" ON koreadecode.affiliate_links FOR ALL TO authenticated
   USING (koreadecode.is_admin()) WITH CHECK (koreadecode.is_admin());
 DROP POLICY IF EXISTS "Auth can manage categories" ON koreadecode.concierge_categories;
+DROP POLICY IF EXISTS "kd admin all" ON koreadecode.concierge_categories;
 CREATE POLICY "kd admin all" ON koreadecode.concierge_categories FOR ALL TO authenticated
   USING (koreadecode.is_admin()) WITH CHECK (koreadecode.is_admin());
 DROP POLICY IF EXISTS "Auth can manage options" ON koreadecode.concierge_options;
+DROP POLICY IF EXISTS "kd admin all" ON koreadecode.concierge_options;
 CREATE POLICY "kd admin all" ON koreadecode.concierge_options FOR ALL TO authenticated
   USING (koreadecode.is_admin()) WITH CHECK (koreadecode.is_admin());
 DROP POLICY IF EXISTS "Admin personas" ON koreadecode.personas;
+DROP POLICY IF EXISTS "kd admin all" ON koreadecode.personas;
 CREATE POLICY "kd admin all" ON koreadecode.personas FOR ALL TO authenticated
   USING (koreadecode.is_admin()) WITH CHECK (koreadecode.is_admin());
 DROP POLICY IF EXISTS "Authenticated users can update config" ON koreadecode.ai_config;
+DROP POLICY IF EXISTS "Anyone can read active config" ON koreadecode.ai_config;   -- 시스템 프롬프트 공개 → 관리자만(쓰는 코드 없음)
+DROP POLICY IF EXISTS "kd admin read" ON koreadecode.ai_config;
+CREATE POLICY "kd admin read" ON koreadecode.ai_config FOR SELECT TO authenticated USING (koreadecode.is_admin());
+DROP POLICY IF EXISTS "kd admin update" ON koreadecode.ai_config;
 CREATE POLICY "kd admin update" ON koreadecode.ai_config FOR UPDATE TO authenticated
   USING (koreadecode.is_admin()) WITH CHECK (koreadecode.is_admin());
 
 -- AI 로그·사용 제한 표: 누구나 읽기(질문 내용·ip_hash 노출)·쓰기·삭제 → 관리자 읽기만 (쓰는 코드 없음)
 DROP POLICY IF EXISTS "Anyone can insert concierge logs" ON koreadecode.ai_concierge_logs;
 DROP POLICY IF EXISTS "Anyone can read concierge logs" ON koreadecode.ai_concierge_logs;
+DROP POLICY IF EXISTS "kd admin read" ON koreadecode.ai_concierge_logs;
 CREATE POLICY "kd admin read" ON koreadecode.ai_concierge_logs FOR SELECT TO authenticated USING (koreadecode.is_admin());
 DROP POLICY IF EXISTS "Anyone can insert logs" ON koreadecode.ai_decode_logs;
 DROP POLICY IF EXISTS "Anyone can read logs" ON koreadecode.ai_decode_logs;
+DROP POLICY IF EXISTS "kd admin read" ON koreadecode.ai_decode_logs;
 CREATE POLICY "kd admin read" ON koreadecode.ai_decode_logs FOR SELECT TO authenticated USING (koreadecode.is_admin());
 DROP POLICY IF EXISTS "Anyone can delete old rate limits" ON koreadecode.ai_rate_limits;
 DROP POLICY IF EXISTS "Anyone can insert rate limits" ON koreadecode.ai_rate_limits;
 DROP POLICY IF EXISTS "Anyone can read rate limits" ON koreadecode.ai_rate_limits;
+DROP POLICY IF EXISTS "kd admin read" ON koreadecode.ai_rate_limits;
 CREATE POLICY "kd admin read" ON koreadecode.ai_rate_limits FOR SELECT TO authenticated USING (koreadecode.is_admin());
 
 -- ============================================================
@@ -279,18 +297,23 @@ ALTER FUNCTION koreadecode.generate_slug() SET search_path = '';
 DROP POLICY IF EXISTS "Authenticated upload images" ON storage.objects;
 DROP POLICY IF EXISTS "Authenticated update images" ON storage.objects;
 DROP POLICY IF EXISTS "Authenticated delete images" ON storage.objects;
+DROP POLICY IF EXISTS "images admin insert" ON storage.objects;
 CREATE POLICY "images admin insert" ON storage.objects FOR INSERT TO authenticated
   WITH CHECK (bucket_id = 'images' AND (koreabylocal.is_admin() OR koreadecode.is_admin()));
+DROP POLICY IF EXISTS "images admin update" ON storage.objects;
 CREATE POLICY "images admin update" ON storage.objects FOR UPDATE TO authenticated
   USING (bucket_id = 'images' AND (koreabylocal.is_admin() OR koreadecode.is_admin()))
   WITH CHECK (bucket_id = 'images' AND (koreabylocal.is_admin() OR koreadecode.is_admin()));
+DROP POLICY IF EXISTS "images admin delete" ON storage.objects;
 CREATE POLICY "images admin delete" ON storage.objects FOR DELETE TO authenticated
   USING (bucket_id = 'images' AND (koreabylocal.is_admin() OR koreadecode.is_admin()));
 
 -- product-images: 익명 아무 경로나 올리기 → 문의 첨부(ask/ 폴더)만 익명 허용, 나머지는 관리자
 DROP POLICY IF EXISTS "kbl product-images insert" ON storage.objects;
+DROP POLICY IF EXISTS "kbl product-images ask upload" ON storage.objects;
 CREATE POLICY "kbl product-images ask upload" ON storage.objects FOR INSERT TO anon, authenticated
   WITH CHECK (bucket_id = 'product-images' AND (storage.foldername(name))[1] = 'ask');
+DROP POLICY IF EXISTS "kbl product-images admin insert" ON storage.objects;
 CREATE POLICY "kbl product-images admin insert" ON storage.objects FOR INSERT TO authenticated
   WITH CHECK (bucket_id = 'product-images' AND koreabylocal.is_admin());
 -- 버킷 자체에 크기·형식 제한(지금 든 파일: jpeg 72 · png 84 · pdf 1, 최대 약 4MB)
