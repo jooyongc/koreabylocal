@@ -116,7 +116,7 @@ export default function AskALocalPage() {
 
     setUploading(true);
     try {
-      const url = await uploadImage(file, "product-images");
+      const url = await uploadImage(file, "product-images", "ask");
       setAttachmentUrl(url);
       setAttachmentName(file.name);
     } catch (err) {

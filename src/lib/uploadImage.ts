@@ -5,7 +5,8 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
 export async function uploadImage(
   file: File,
-  bucket = "product-images"
+  bucket = "product-images",
+  folder?: string
 ): Promise<string> {
   const isImage = file.type.startsWith("image/");
   const limit = isImage ? MAX_IMAGE_SIZE : MAX_FILE_SIZE;
@@ -14,7 +15,10 @@ export async function uploadImage(
   }
 
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  // Visitors without an account may only upload into a folder the storage policy allows
+  // (product-images: "ask/" for Ask a Local attachments); everything else is admin-only.
+  const path = folder ? `${folder}/${name}` : name;
 
   // The name is unique per upload, so the file never changes: let browsers and
   // the CDN keep it for a year instead of revalidating on every view.
