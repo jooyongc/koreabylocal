@@ -11,6 +11,7 @@
 // or scripts/image-variants.mjs (local, sharp, no quota) catches it up.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service-key.ts";
 
 // Keep in step with src/lib/imageUrl.ts and scripts/image-variants.mjs.
 const WIDTHS = [400, 600, 800, 1200, 1920];
@@ -19,7 +20,7 @@ const BUDGET = 80;
 const PER_RUN = 4;
 
 const base = Deno.env.get("SUPABASE_URL")!;
-const db = createClient(base, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+const db = createClient(base, serviceKey(), {
   db: { schema: "koreabylocal" },
   auth: { persistSession: false },
 });

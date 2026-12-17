@@ -12,6 +12,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isMailConfigured, sendMail } from "../_shared/gmail.ts";
+import { serviceKey } from "../_shared/service-key.ts";
 
 const SITE_URL = Deno.env.get("SITE_URL") || "https://koreabylocal.com";
 
@@ -85,7 +86,7 @@ Deno.serve(async (req: Request) => {
 
   const svc = createClient(
     Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    serviceKey(),
     { db: { schema: "koreabylocal" }, auth: { persistSession: false } },
   );
 

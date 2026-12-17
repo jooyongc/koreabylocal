@@ -20,11 +20,11 @@ try {
 
 const SITE_URL = process.env.VITE_SITE_URL ?? "https://koreabylocal.com";
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY;
+const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   console.error(
-    "Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. Add them to .env (see .env.example) before running `npm run sitemap`.",
+    "Missing VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_ANON_KEY). Add them to .env (see .env.example) before running `npm run sitemap`.",
   );
   process.exit(1);
 }

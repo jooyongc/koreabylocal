@@ -17,6 +17,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { GMAIL_SENDER, isMailConfigured, sendMail } from "../_shared/gmail.ts";
 import { remainingToday, renderNewsletter, unsubscribeHeaders } from "../_shared/newsletter.ts";
+import { serviceKey } from "../_shared/service-key.ts";
 
 const SITE_URL = Deno.env.get("SITE_URL") || "https://koreabylocal.com";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -100,7 +101,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  const svc = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  const svc = createClient(SUPABASE_URL, serviceKey(), {
     db: { schema: "koreabylocal" },
     auth: { persistSession: false },
   });
