@@ -10,6 +10,7 @@
 // and carries no Supabase key.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service-key.ts";
 
 const SITE_URL = Deno.env.get("SITE_URL") || "https://koreabylocal.com";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,7 +40,7 @@ Deno.serve(async (req: Request) => {
   }
   if (!UUID.test(token)) return json({ error: "invalid_token" }, 400);
 
-  const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  const svc = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey(), {
     db: { schema: "koreabylocal" },
     auth: { persistSession: false },
   });

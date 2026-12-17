@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serviceKey } from "../_shared/service-key.ts";
 
 const COOLDOWN_MINUTES = 5;
 
@@ -45,7 +46,7 @@ Deno.serve(async (req: Request) => {
     // Service role client for bypassing RLS
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      serviceKey(),
       { db: { schema: "koreabylocal" } },
     );
 

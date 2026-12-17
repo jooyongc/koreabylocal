@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { GMAIL_SENDER, isMailConfigured, sendMail } from "../_shared/gmail.ts";
+import { serviceKey } from "../_shared/service-key.ts";
 
 const ADMIN_EMAIL = Deno.env.get("ADMIN_EMAIL") || GMAIL_SENDER;
 
@@ -48,7 +49,7 @@ Deno.serve(async (req: Request) => {
     // Get order items
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      serviceKey(),
       { db: { schema: "koreabylocal" } },
     );
 

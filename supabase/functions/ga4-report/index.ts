@@ -26,6 +26,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getAccessToken, getAccessTokenFromRefreshToken, readServiceAccount } from "../_shared/google-auth.ts";
 import * as R from "./reports.ts";
+import { serviceKey } from "../_shared/service-key.ts";
 
 const SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
 const API = "https://analyticsdata.googleapis.com/v1beta";
@@ -146,7 +147,7 @@ Deno.serve(async (req: Request) => {
 
   const svc = createClient(
     Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    serviceKey(),
     { db: { schema: "koreabylocal" }, auth: { persistSession: false } },
   );
 

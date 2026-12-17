@@ -4,6 +4,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { findDuplicates, type Post, type Topic } from "../_shared/duplicate-topics.ts";
+import { serviceKey } from "../_shared/service-key.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -40,7 +41,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-  const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const SERVICE = serviceKey();
   const ANTHROPIC = Deno.env.get("ANTHROPIC_API_KEY");
   const GEMINI = Deno.env.get("GEMINI_API_KEY");
   const MODEL = Deno.env.get("CONTENT_MODEL") || "claude-haiku-4-5-20251001";

@@ -52,8 +52,9 @@ const MAP: Record<string, string> = {
   "171046164": "guide-to-the-ultimate-hangang-night-fireworks-cruise"
 };
 
-const SUPABASE_URL = "https://agkkvtfwqmzgbrqhvohs.supabase.co";
-const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFna2t2dGZ3cW16Z2JycWh2b2hzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2MTU5MDIsImV4cCI6MjA4NjE5MTkwMn0.nZZ8Qrt0dU_v4CSeiVy4DM1IQLAEGBmKldtiotb6Oh8";
+const SUPABASE_URL = "https://dhdjuldbdzbeddsggroh.supabase.co";
+// 공개 키(publishable). 브라우저에 실려도 되는 값.
+const PUBLISHABLE_KEY = "sb_publishable_JnOpnSKDdp-nxt1ADGlRsQ_PTrzphBn";
 
 // Old imweb paths → their closest page today. Checked against GA4's 404
 // list (2026-10-11): /travel, /83, /143 were the article boards, /190 the
@@ -126,7 +127,7 @@ export const onRequest = async (context: { request: Request; next: () => Promise
   // sitemap.xml -> proxy the edge function (kept same-origin for SEO)
   if (url.pathname === "/sitemap.xml") {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/sitemap-generator`, {
-      headers: { Authorization: `Bearer ${ANON}`, apikey: ANON },
+      headers: { apikey: PUBLISHABLE_KEY },
     });
     return new Response(await res.text(), {
       status: res.status,
@@ -190,7 +191,7 @@ async function one(query: string): Promise<any | null> {
   let res = cache ? await cache.match(url) : undefined;
   if (!res) {
     res = await fetch(url, {
-      headers: { Authorization: `Bearer ${ANON}`, apikey: ANON, "Accept-Profile": "koreabylocal" },
+      headers: { apikey: PUBLISHABLE_KEY, "Accept-Profile": "koreabylocal" },
     });
     if (!res.ok) return null;
     if (cache) {
