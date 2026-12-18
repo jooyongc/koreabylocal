@@ -86,11 +86,30 @@ export default function ShareButtons({
     }
   };
 
+  // The OS share sheet where it's supported (mobile browsers, mostly);
+  // falls back to copying the link everywhere else rather than doing nothing.
+  const shareNative = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text: description, url });
+      } catch {
+        // AbortError when the user dismisses the sheet — not an error to report.
+      }
+      return;
+    }
+    await copyLink();
+  };
+
   return (
     <div className="flex items-center gap-2">
-      <span className="mr-1 text-sm text-text-secondary">
-        <Share2 className="inline h-4 w-4" />
-      </span>
+      <button
+        onClick={shareNative}
+        className="mr-1 flex h-9 w-9 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-gray-200"
+        aria-label="Share"
+        title="Share"
+      >
+        <Share2 className="h-4 w-4" />
+      </button>
 
       {/* KakaoTalk */}
       {KAKAO_JS_KEY && (

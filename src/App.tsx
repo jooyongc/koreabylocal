@@ -50,18 +50,12 @@ const AdminSpotEdit = lazy(() => import("@/pages/admin/SpotEditPage"));
 const AdminSubscribers = lazy(() => import("@/pages/admin/SubscribersPage"));
 const AdminEbooks = lazy(() => import("@/pages/admin/EbooksPage"));
 const AdminEvents = lazy(() => import("@/pages/admin/EventsPage"));
-const AdminProducts = lazy(() => import("@/pages/admin/ProductsPage"));
-const AdminProductNew = lazy(() => import("@/pages/admin/ProductNewPage"));
-const AdminProductEdit = lazy(() => import("@/pages/admin/ProductEditPage"));
 const AdminBlog = lazy(() => import("@/pages/admin/AdminBlogPage"));
 const AdminBlogNew = lazy(() => import("@/pages/admin/BlogNewPage"));
 const AdminBlogEdit = lazy(() => import("@/pages/admin/BlogEditPage"));
-const AdminOrders = lazy(() => import("@/pages/admin/AdminOrdersPage"));
-const AdminOrderDetail = lazy(() => import("@/pages/admin/AdminOrderDetailPage"));
 const AdminStays = lazy(() => import("@/pages/admin/StaysPage"));
 const AdminInquiries = lazy(() => import("@/pages/admin/AdminInquiriesPage"));
 const AdminInquiryDetail = lazy(() => import("@/pages/admin/AdminInquiryDetailPage"));
-const AdminMagazines = lazy(() => import("@/pages/admin/AdminMagazinesPage"));
 const AdminSettings = lazy(() => import("@/pages/admin/SettingsPage"));
 const AdminContentStudio = lazy(() => import("@/pages/admin/ContentStudioPage"));
 
@@ -165,20 +159,14 @@ function App() {
             <Route path="/admin/subscribers" element={<AdminSubscribers />} />
             <Route path="/admin/ebooks" element={<AdminEbooks />} />
             <Route path="/admin/events" element={<AdminEvents />} />
-            <Route path="/admin/products" element={<AdminProducts />} />
-            <Route path="/admin/products/new" element={<AdminProductNew />} />
-            <Route path="/admin/products/:id/edit" element={<AdminProductEdit />} />
             <Route path="/admin/blog" element={<AdminBlog />} />
             <Route path="/admin/blog/new" element={<AdminBlogNew />} />
             <Route path="/admin/blog/:id/edit" element={<AdminBlogEdit />} />
             <Route path="/admin/thumbnails" element={<AdminThumbnails />} />
             <Route path="/admin/analytics" element={<AdminAnalytics />} />
-            <Route path="/admin/orders" element={<AdminOrders />} />
-            <Route path="/admin/orders/:id" element={<AdminOrderDetail />} />
             <Route path="/admin/stays" element={<AdminStays />} />
             <Route path="/admin/inquiries" element={<AdminInquiries />} />
             <Route path="/admin/inquiries/:id" element={<AdminInquiryDetail />} />
-            <Route path="/admin/magazines" element={<AdminMagazines />} />
             <Route path="/admin/content-studio" element={<AdminContentStudio />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
           </Route>

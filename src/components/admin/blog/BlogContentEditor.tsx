@@ -18,13 +18,10 @@ import {
   Code2,
   Quote,
   Youtube,
-  ShoppingBag,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import ProductSearchModal from "./ProductSearchModal";
 import ImagePicker from "@/components/admin/common/ImagePicker";
 import type { BlogFormData } from "@/types/admin";
-import type { Product } from "@/types";
 import "@/styles/editor.css";
 
 function parseVideoUrl(url: string): string | null {
@@ -47,7 +44,6 @@ export default function BlogContentEditor() {
   const { watch, setValue } = useFormContext<BlogFormData>();
   const content = watch("content") ?? "";
   const [isHtml, setIsHtml] = useState(false);
-  const [productModalOpen, setProductModalOpen] = useState(false);
   const [imageModalOpen, setImageModalOpen] = useState(false);
 
   const editor = useEditor({
@@ -87,15 +83,6 @@ export default function BlogContentEditor() {
     const iframe = `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin:1rem 0"><iframe src="${embedUrl}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen></iframe></div>`;
     editor.chain().focus().insertContent(iframe).run();
   }, [editor]);
-
-  const handleProductEmbed = useCallback(
-    (product: Product) => {
-      if (!editor) return;
-      const marker = `<div data-product-id="${product.id}"></div>`;
-      editor.chain().focus().insertContent(marker).run();
-    },
-    [editor]
-  );
 
   const addLink = useCallback(() => {
     if (!editor) return;
@@ -165,9 +152,6 @@ export default function BlogContentEditor() {
         <button type="button" onClick={handleVideoEmbed} className={btnCls(false)} title="YouTube / Vimeo">
           <Youtube className="h-4 w-4" />
         </button>
-        <button type="button" onClick={() => setProductModalOpen(true)} className={btnCls(false)} title="Embed Product">
-          <ShoppingBag className="h-4 w-4" />
-        </button>
 
         <span className="mx-1 h-5 w-px bg-gray-200" />
         <button type="button" onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 4, withHeaderRow: true }).run()} className={btnCls(editor.isActive("table"))} title="Insert table">Table</button>
@@ -193,12 +177,6 @@ export default function BlogContentEditor() {
       ) : (
         <EditorContent editor={editor} className="tiptap prose prose-sm max-w-none" />
       )}
-
-      <ProductSearchModal
-        open={productModalOpen}
-        onClose={() => setProductModalOpen(false)}
-        onSelect={handleProductEmbed}
-      />
 
       <ImagePicker
         open={imageModalOpen}

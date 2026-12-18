@@ -169,14 +169,17 @@ function FeaturedCard({ post }: { post: BlogPost }) {
       to={`/guidebook/${post.slug}`}
       className="flex w-full flex-wrap overflow-hidden rounded-[24px] bg-ink text-left shadow-[0_18px_50px_rgba(26,26,26,0.18)]"
     >
-      <div className="relative min-h-[300px] flex-[2_1_360px] overflow-hidden bg-[#222]">
+      <div className="relative flex min-h-[300px] flex-[2_1_360px] items-center justify-center overflow-hidden bg-[#222]">
         {post.thumbnail_url && (
+          // object-contain, not cover: thumbnails are often designed with the
+          // headline baked into the image, so cropping to fill the box (which
+          // stretches to match the text column's height) can cut that text off.
           <OptimizedImage
             src={post.thumbnail_url}
             alt={post.title}
             preset="full"
             priority
-            className="absolute inset-0 h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
         )}
         <span className="absolute left-[18px] top-[18px] rounded-[7px] bg-gold px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-ink">
