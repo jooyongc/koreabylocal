@@ -16,6 +16,7 @@
 /190  /ask-a-local  301
 /aboutus  /about  301
 /199  /guidebook  301
+/ks  /where-to-stay?utm_source=instagram&utm_medium=reel_comment&utm_campaign=koreastaylist  302
 
 # SPA fallback (반드시 마지막)
 /*  /index.html  200
