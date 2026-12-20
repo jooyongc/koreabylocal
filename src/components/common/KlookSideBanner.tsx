@@ -35,7 +35,7 @@ export default function KlookSideBanner() {
         className="klk-aff-widget"
         data-wid="111664"
         data-bgtype="Hotel"
-        data-adid="1645128"
+        data-adid="1687855"
         data-lang="en-BS"
         data-prod="banner"
         data-width="120"
