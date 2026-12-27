@@ -3,12 +3,18 @@
 // must produce the same URLs or the preloaded hero gets downloaded twice.
 
 /**
- * Widths of the WebP copies stored for every public Supabase image, at
- * images/_v/<bucket>/<name>.w<width>.webp. Made once per upload (pg_cron →
- * the image-variants edge function; scripts/image-variants.mjs for the
- * backfill), never per view: Supabase bills on-the-fly resizing per original
- * image per month, and the site shows several hundred. Keep in step with
- * both of those and supabase/migrations/20261115000000_image_variants.sql.
+ * In the name of a file that was shrunk before it was uploaded
+ * (name.opt.webp): see uploadImage.ts. It is served as it is, with no copies.
+ * where-to-stay-kit/tools/sync_stays.py writes the same mark.
+ */
+export const OPTIMIZED_MARK = ".opt";
+const OPTIMIZED = /\.opt\.(jpe?g|png|webp)$/i;
+
+/**
+ * Widths of the WebP copies stored for older Supabase images, at
+ * images/_v/<bucket>/<name>.w<width>.webp. Made ahead of time, never per view:
+ * Supabase bills on-the-fly resizing per original image per month. Keep in
+ * step with scripts/image-variants.mjs.
  */
 export const VARIANT_WIDTHS = [400, 600, 800, 1200, 1920] as const;
 const VARIANT_BUCKETS = ["images", "product-images", "workboard-media", "magazines"];
@@ -24,7 +30,7 @@ function storedCopy(u: URL, width: number): string | null {
   if (!match) return null;
   const [, bucket, name] = match;
   if (!VARIANT_BUCKETS.includes(bucket) || (bucket === "images" && name.startsWith("_v/"))) return null;
-  if (!/\.(jpe?g|png|webp)$/i.test(name)) return null;
+  if (!/\.(jpe?g|png|webp)$/i.test(name) || OPTIMIZED.test(name)) return null;
   return `${u.origin}/storage/v1/object/public/images/_v/${bucket}/${name}.w${variantWidth(width)}.webp`;
 }
 
@@ -40,8 +46,8 @@ const isSupabase = (url: string) => {
  * Returns a resized variant of an image URL when one exists or its host can
  * resize, or null.
  *
- * - Supabase Storage: the stored WebP copy (above). A copy not made yet —
- *   an upload from the last few minutes — fails to load and OptimizedImage
+ * - Supabase Storage: the stored WebP copy (above), or null for a file shrunk
+ *   before upload. A copy that doesn't exist fails to load and OptimizedImage
  *   falls back to the original.
  * - Unsplash / Pexels: both resize through their own query params.
  * - Anything else (e.g. the old imweb CDN) can't be resized here.

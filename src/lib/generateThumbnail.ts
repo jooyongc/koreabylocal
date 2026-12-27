@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { firstBodyImage } from "./articleImage";
+import { OPTIMIZED_MARK } from "./imageUrl";
 import { renderThumbnail, THUMB_HEIGHT, THUMB_WIDTH } from "./thumbnail";
 
 /**
@@ -37,7 +38,7 @@ export async function findPhoto(query: string): Promise<StockImage | null> {
 }
 
 async function uploadThumbnail(blob: Blob, slugOrId: string): Promise<string> {
-  const path = `thumbnails/${slugOrId}-${Date.now().toString(36)}.jpg`;
+  const path = `thumbnails/${slugOrId}-${Date.now().toString(36)}${OPTIMIZED_MARK}.jpg`;
   const { error } = await supabase.storage
     .from(BUCKET)
     .upload(path, blob, { contentType: "image/jpeg", upsert: true });
