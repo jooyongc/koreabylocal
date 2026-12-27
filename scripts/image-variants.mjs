@@ -2,8 +2,10 @@
 // without being shrunk first (another app, the dashboard), here with sharp
 // (libvips, the library behind Supabase's own resizer), so it uses none of the
 // plan's image-transformation quota. Files named *.opt.<ext> are served as
-// they are and are never owed. where-to-stay-kit/tools/sync_cron.sh runs this
-// every 5 minutes. See supabase/migrations/20261227000000_image_variants_shrunk_uploads.sql.
+// they are and are never owed. Nothing runs this on a schedule: run it when
+// `--dry` lists something. See supabase/migrations/20261227000000_image_variants_shrunk_uploads.sql.
+//
+//   node --env-file=.env.local scripts/image-variants.mjs --dry
 //
 //   node scripts/image-variants.mjs --dry        # list what is owed
 //   node scripts/image-variants.mjs --limit=5    # make five
