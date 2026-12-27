@@ -4,7 +4,7 @@ import { Send, Upload, X, Loader2, Plus, Lock, Paperclip, MessageCircle, Utensil
 import PageSEO from "@/components/common/PageSEO";
 import toast from "react-hot-toast";
 import { supabase } from "@/lib/supabase";
-import { uploadImage } from "@/lib/uploadImage";
+import { MAX_PHOTO_SIZE, uploadImage } from "@/lib/uploadImage";
 import RecentlyAnswered from "@/components/ask/RecentlyAnswered";
 
 type ServiceKey = "general" | "restaurant" | "schedule" | "shipping";
@@ -109,8 +109,10 @@ export default function AskALocalPage() {
       toast.error("Only images and PDFs are allowed");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("File must be under 5MB");
+    // Photos are shrunk before they are sent (uploadImage holds the result to 5MB); a PDF goes as it is.
+    const isPdf = file.type === "application/pdf";
+    if (file.size > (isPdf ? 5 * 1024 * 1024 : MAX_PHOTO_SIZE)) {
+      toast.error(isPdf ? "PDF must be under 5MB" : "Image must be under 25MB");
       return;
     }
 

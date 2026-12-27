@@ -10,15 +10,10 @@
 -- JPEG/PNG/video. src/lib/imageUrl.ts points the site at them, and
 -- OptimizedImage falls back to the original while a copy doesn't exist yet.
 --
--- Who makes them:
---   scripts/image-variants.mjs      local, with sharp — the backfill and any
---                                   catch-up. Uses no transformation quota.
---   image-variants edge function    every 5 minutes from pg_cron, for new
---                                   uploads, through Supabase's resizer (the
---                                   same one that served the site before). It
---                                   stops at 80 originals in any 31 days, so a
---                                   busy month waits for the next window or for
---                                   the script instead of passing the quota.
+-- Since 2026-12-27 uploads are shrunk before they are stored and need no
+-- copies (20261227000000_image_variants_shrunk_uploads.sql). The copies are for
+-- older images and for anything uploaded without being shrunk, made by
+-- scripts/image-variants.mjs.
 --
 -- Idempotent.
 -- =============================================================================
@@ -87,19 +82,7 @@ revoke all on function koreabylocal.image_variants_rendered_recently() from publ
 grant execute on function koreabylocal.image_variants_pending(int) to service_role;
 grant execute on function koreabylocal.image_variants_rendered_recently() to service_role;
 
--- The function takes no input and can only make copies that are owed anyway,
--- so the call carries no key.
-select cron.schedule(
-  'image-variants',
-  '*/5 * * * *',
-  $cron$
-    select net.http_post(
-      url     := 'https://agkkvtfwqmzgbrqhvohs.supabase.co/functions/v1/image-variants',
-      headers := jsonb_build_object('Content-Type', 'application/json'),
-      body    := '{}'::jsonb,
-      timeout_milliseconds := 60000
-    );
-  $cron$
-);
+-- The pg_cron schedule that was here is gone: see
+-- 20261227000000_image_variants_shrunk_uploads.sql.
 
 notify pgrst, 'reload schema';

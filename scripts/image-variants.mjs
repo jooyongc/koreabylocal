@@ -1,8 +1,9 @@
-// Makes the resized WebP copies every public image is owed, here with sharp
+// Makes the resized WebP copies owed to any public image that was uploaded
+// without being shrunk first (another app, the dashboard), here with sharp
 // (libvips, the library behind Supabase's own resizer), so it uses none of the
-// plan's image-transformation quota. The backfill, and the catch-up when the
-// image-variants edge function has hit its monthly budget.
-// See supabase/migrations/20261115000000_image_variants.sql.
+// plan's image-transformation quota. Files named *.opt.<ext> are served as
+// they are and are never owed. where-to-stay-kit/tools/sync_cron.sh runs this
+// every 5 minutes. See supabase/migrations/20261227000000_image_variants_shrunk_uploads.sql.
 //
 //   node scripts/image-variants.mjs --dry        # list what is owed
 //   node scripts/image-variants.mjs --limit=5    # make five
@@ -12,7 +13,7 @@
 // sharp, which the app itself doesn't depend on: `npm i --no-save sharp` first.
 import sharp from "sharp";
 
-// Keep in step with src/lib/imageUrl.ts and supabase/functions/image-variants.
+// Keep in step with src/lib/imageUrl.ts.
 const WIDTHS = [400, 600, 800, 1200, 1920];
 const QUALITY = 75;
 const CONCURRENCY = 4;
@@ -44,12 +45,24 @@ const pending = await (await call(`${base}/rest/v1/rpc/image_variants_pending`, 
 })).json();
 
 console.log(`${pending.length} image(s) owed copies`);
+if (pending.length === 0) process.exit(0);
 if (dry) {
   for (const p of pending.slice(0, 20)) console.log(`  ${p.bucket}/${p.name}`);
   process.exit(0);
 }
 
 let done = 0, failed = 0, bytesIn = 0, bytesOut = 0;
+
+// A file that can't be resized is recorded too, and offered again only a day later.
+const record = (image, error) =>
+  call(`${base}/rest/v1/image_variants?on_conflict=bucket,name`, {
+    method: "POST",
+    headers: { ...auth, ...profile, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({
+      bucket: image.bucket, name: image.name, source_updated_at: image.source_updated_at,
+      via: "sharp", error, made_at: new Date().toISOString(),
+    }),
+  });
 
 async function makeCopies(image) {
   const original = Buffer.from(await (await call(`${base}/storage/v1/object/public/${image.bucket}/${encode(image.name)}`)).arrayBuffer());
@@ -65,14 +78,7 @@ async function makeCopies(image) {
       body: copy,
     });
   }
-  await call(`${base}/rest/v1/image_variants?on_conflict=bucket,name`, {
-    method: "POST",
-    headers: { ...auth, ...profile, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify({
-      bucket: image.bucket, name: image.name, source_updated_at: image.source_updated_at,
-      via: "sharp", error: null, made_at: new Date().toISOString(),
-    }),
-  });
+  await record(image, null);
   bytesIn += original.length;
   bytesOut += out;
 }
@@ -85,7 +91,11 @@ await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
       done++;
     } catch (e) {
       failed++;
-      console.error(`  failed ${image.bucket}/${image.name}: ${e.message}`);
+      // fetch() hides why it failed in `cause`.
+      const why = e.cause ? `${e.message} (${e.cause.code ?? e.cause.message})` : e.message;
+      console.error(`  failed ${image.bucket}/${image.name}: ${why}`);
+      // A dropped connection isn't the file's fault: leave it owed for the next run.
+      if (!e.cause) await record(image, why).catch((r) => console.error(`  not recorded: ${r.message}`));
     }
     if ((done + failed) % 25 === 0) console.log(`  ${done + failed}/${pending.length}`);
   }

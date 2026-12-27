@@ -1,7 +1,9 @@
 import { OPTIMIZED_MARK } from "./imageUrl";
 import { supabase } from "./supabase";
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB, as stored
+/** What may be picked: phone photos are over the stored limit until shrunk. */
+export const MAX_PHOTO_SIZE = 25 * 1024 * 1024; // 25MB
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
 // What the site stores: nothing wider than the largest hero, at one quality.
@@ -19,14 +21,28 @@ function hasTransparency(ctx: CanvasRenderingContext2D): boolean {
   return false;
 }
 
+/** Redrawing an animated WebP or PNG would keep only its first frame. */
+async function isAnimated(file: File): Promise<boolean> {
+  const head = new Uint8Array(await file.slice(0, 64 * 1024).arrayBuffer());
+  const text = new TextDecoder("latin1").decode(head);
+  if (file.type === "image/webp") return text.slice(12, 16) === "VP8X" && (head[20] & 0x02) !== 0;
+  if (file.type !== "image/png") return false;
+  // APNG announces itself with an acTL chunk ahead of the first image data.
+  const animation = text.indexOf("acTL");
+  return animation !== -1 && animation < text.indexOf("IDAT");
+}
+
 /**
  * The image as it should be stored: at most STORED_WIDTH wide, as WebP where
- * the browser can write it. Null for anything that can't or shouldn't be
- * redrawn, which is then uploaded as it is.
+ * the browser can write it. An animation, or a file that redrawing would only
+ * make bigger, is kept as picked. Null for anything that isn't a readable JPEG,
+ * PNG or WebP, which is then uploaded unmarked.
  */
 export async function shrinkImage(file: File): Promise<{ blob: Blob; ext: string } | null> {
   if (!SHRINKABLE[file.type]) return null;
+  const asPicked = { blob: file, ext: SHRINKABLE[file.type] };
   try {
+    if (await isAnimated(file)) return asPicked;
     // Applies the photo's EXIF orientation.
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, STORED_WIDTH / bitmap.width);
@@ -45,8 +61,7 @@ export async function shrinkImage(file: File): Promise<{ blob: Blob; ext: string
       blob = await encode(canvas, file.type !== "image/jpeg" && hasTransparency(ctx) ? "image/png" : "image/jpeg");
     }
     if (!blob) return null;
-    // A file that was already small can come out bigger than it went in.
-    if (scale === 1 && blob.size >= file.size) return { blob: file, ext: SHRINKABLE[file.type] };
+    if (blob.size >= file.size) return asPicked;
     return { blob, ext: SHRINKABLE[blob.type] };
   } catch {
     // Not an image the browser can read.
@@ -60,12 +75,15 @@ export async function uploadImage(
   folder?: string
 ): Promise<string> {
   const isImage = file.type.startsWith("image/");
-  const limit = isImage ? MAX_IMAGE_SIZE : MAX_FILE_SIZE;
-  if (file.size > limit) {
-    throw new Error(`File size must be under ${isImage ? "5MB" : "50MB"}`);
+  if (file.size > (isImage ? MAX_PHOTO_SIZE : MAX_FILE_SIZE)) {
+    throw new Error(`File size must be under ${isImage ? "25MB" : "50MB"}`);
   }
 
   const shrunk = await shrinkImage(file);
+  const body = shrunk?.blob ?? file;
+  if (isImage && body.size > MAX_IMAGE_SIZE) {
+    throw new Error("This image is still over 5MB after resizing. Please choose a smaller one.");
+  }
   const ext = shrunk
     ? `${OPTIMIZED_MARK.slice(1)}.${shrunk.ext}`
     : (file.name.split(".").pop()?.toLowerCase() ?? "jpg");
@@ -78,7 +96,7 @@ export async function uploadImage(
   // the CDN keep it for a year instead of revalidating on every view.
   const { error } = await supabase.storage
     .from(bucket)
-    .upload(path, shrunk?.blob ?? file, { cacheControl: "31536000" });
+    .upload(path, body, { cacheControl: "31536000" });
   if (error) throw error;
 
   const { data } = supabase.storage.from(bucket).getPublicUrl(path);
