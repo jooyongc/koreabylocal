@@ -1,3 +1,4 @@
+import { withBuyListLink } from "../src/lib/buyListLinks.ts";
 import { type ArticleMeta, articleMeta, buildHead, injectHead, regionMeta, spotMeta } from "./_meta.ts";
 
 // (1) 301 legacy Imweb blog URLs -> /guidebook/<slug> (SEO continuity after cutover)
@@ -206,7 +207,7 @@ async function one(query: string): Promise<any | null> {
 
 async function withHead(
   context: { next: () => Promise<Response> },
-  lookup: () => Promise<ArticleMeta | null | { meta: ArticleMeta | null; article?: {title:string;content?:string|null}; missing?:boolean }>,
+  lookup: () => Promise<ArticleMeta | null | { meta: ArticleMeta | null; article?: {slug:string;title:string;content?:string|null}; missing?:boolean }>,
 ): Promise<Response> {
   const response = await context.next();
   const type = response.headers.get("content-type") ?? "";
@@ -228,7 +229,7 @@ async function withHead(
     headers.delete("content-length");
     const article = found && "article" in found ? found.article : undefined;
     if (!article) return new Response(html, { status: response.status, headers });
-    const safeContent = await sanitizeArticle(article.content ?? "");
+    const safeContent = await sanitizeArticle(withBuyListLink(article.slug, article.content ?? ""));
     const faq = Array.from(safeContent.matchAll(/<strong>Q:\s*([\s\S]*?)<\/strong>\s*<br\s*\/?>(?:\s*)A:\s*([\s\S]*?)(?=<\/p>)/gi), match => ({
       "@type": "Question", name: plain(match[1]),
       acceptedAnswer: { "@type": "Answer", text: plain(match[2]) },

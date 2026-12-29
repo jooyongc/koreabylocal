@@ -16,6 +16,7 @@ import KlookSideBanner from "@/components/common/KlookSideBanner";
 import { readRelated, type BlogPost } from "@/types";
 import { firstPhoto } from "@/lib/articleImage";
 import { scrollToSection, withSectionIds } from "@/lib/articleToc";
+import { withBuyListLink } from "@/lib/buyListLinks";
 
 function readingTime(html: string | null): number {
   if (!html) return 1;
@@ -30,7 +31,10 @@ export default function GuideDetailPage() {
   const picks = readRelated((post as { related?: unknown } | undefined)?.related);
   // The body with section ids already in it, and the "In this story" list.
   const content = post?.content ?? null;
-  const body = useMemo(() => (content ? withSectionIds(content) : null), [content]);
+  const body = useMemo(
+    () => (content ? withSectionIds(withBuyListLink(slug ?? "", content)) : null),
+    [slug, content],
+  );
   const toc = body?.toc ?? [];
 
   const minutes = useMemo(() => readingTime(post?.content ?? null), [post?.content]);
