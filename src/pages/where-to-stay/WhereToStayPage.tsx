@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, BookOpen, Compass, MessageCircle, Search } from "lucide-react";
+import BuyListLink from "@/components/common/BuyListLink";
 import PageSEO from "@/components/common/PageSEO";
 import AffiliateDisclosure from "@/components/stays/AffiliateDisclosure";
 import StayCard from "@/components/stays/StayCard";
 import { useRegionGuides, useRegions, type RegionRow } from "@/hooks/useConcepts";
 import { useStays } from "@/hooks/useStays";
+import { WHERE_TO_STAY_NOTE } from "@/lib/buyListLinks";
 import { readPreferredOta } from "@/lib/stayOffers";
 import type { StayRow } from "@/types/stays";
 
@@ -228,6 +230,8 @@ export default function WhereToStayPage() {
             {all.length === 0 ? "Coming soon." : "No hotel matches that. Try another name or city."}
           </div>
         )}
+
+        {(!city || city === "Seoul") && <BuyListLink note={WHERE_TO_STAY_NOTE} className="mt-6" />}
 
         {cityRegion && (
           <div className="mt-6 rounded-2xl border border-ink/10 bg-white p-[18px]">

@@ -1,10 +1,12 @@
 import { useParams, Link } from "react-router-dom";
+import BuyListLink from "@/components/common/BuyListLink";
 import OptimizedImage from "@/components/common/OptimizedImage";
 import { ChevronRight, Sun, Navigation2, Loader2, MessageCircle, BookOpen } from "lucide-react";
 import PageSEO, { SITE_URL } from "@/components/common/PageSEO";
 import { useRegion, useRegionGuides } from "@/hooks/useConcepts";
 import TypeFilter from "@/components/home/TypeFilter";
 import SpotGrid from "@/components/home/SpotGrid";
+import { BUSAN_NOTE } from "@/lib/buyListLinks";
 
 export default function DestinationPage() {
   const { region: regionKey } = useParams<{ region: string }>();
@@ -93,6 +95,7 @@ export default function DestinationPage() {
       <div className="mx-auto max-w-[1180px] px-4 pt-[clamp(20px,3vw,32px)] sm:px-6 lg:px-8">
         <TypeFilter />
         <SpotGrid area={region.key} />
+        {region.key === "busan" && <BuyListLink note={BUSAN_NOTE} className="mt-6" />}
       </div>
 
       {/* Related content */}
