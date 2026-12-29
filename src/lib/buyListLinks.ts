@@ -23,7 +23,7 @@ const GUIDE_NOTES: Record<string, BuyListNote & { beforeHeading: string }> = {
   },
   "how-to-book-ktx-trains-in-korea-the-ultimate-guide-to-the-korail-pass": {
     beforeHeading: "1. What is the KORAIL Pass?",
-    before: "Still deciding between KTX, SRT and the express bus? Compare ",
+    before: "Still deciding between KTX and the express bus? Compare ",
     link: "Seoul to Busan prices",
     after: " on Korea Buy List.",
     href: `${BLOG}/2026/10/seoul-to-busan-2026-ktx-vs-srt-vs-bus.html`,
