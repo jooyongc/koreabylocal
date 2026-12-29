@@ -231,7 +231,7 @@ export default function WhereToStayPage() {
           </div>
         )}
 
-        <BuyListLink note={WHERE_TO_STAY_NOTE} className="mt-6" />
+        {(!city || city === "Seoul") && <BuyListLink note={WHERE_TO_STAY_NOTE} className="mt-6" />}
 
         {cityRegion && (
           <div className="mt-6 rounded-2xl border border-ink/10 bg-white p-[18px]">
